@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Репетитор по физике – для студентов колледжа</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e6f2ff;
+            background-image: radial-gradient(circle at 20% 50%, rgba(120,180,255,0.18) 0%, transparent 50%),
+                            radial-gradient(circle at 80% 20%, rgba(90,150,230,0.12) 0%, transparent 50%),
+                            radial-gradient(circle at 40% 80%, rgba(130,190,255,0.15) 0%, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            padding: 20px; position: relative; font-size: 16px; color: #17324d;
+        }
+        body::before {
+            content: ""; position: fixed; top:0;left:0;width:100%;height:100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 0;
+        }
+        .main-container {
+            position: relative; z-index: 1; width: 100%; max-width: 850px;
+            background: rgba(250, 253, 255, 0.92); backdrop-filter: blur(10px);
+            border-radius: 32px; box-shadow: 0 20px 40px rgba(70,120,190,0.25),0 8px 16px rgba(40,80,140,0.12);
+            padding: 35px 30px; border: 1px solid rgba(120,180,255,0.45);
+        }
+        .lamp-icon {
+            position: absolute; top:-15px; right:-15px; width:60px; height:60px;
+            background: #f5fbff; border-radius:50%;
+            box-shadow: 0 0 25px #8ec5ff, 0 0 10px #4a90d9, inset 0 -5px 15px rgba(0,0,0,0.08);
+            border:3px solid #5b9bd5; display:flex; align-items:center; justify-content:center; z-index:2;
+        }
+        .lamp-icon::after {
+            content:""; position:absolute; bottom:-18px; width:18px; height:20px; background:#9aacbd;
+            border-radius:0 0 6px 6px; border:2px solid #5f7284; border-top:none; box-shadow:inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .lamp-icon::before { content:"💡"; font-size:28px; z-index:3; position:relative; top:-2px; }
+        
+        h1 { font-size:2rem; color:#1e5b96; margin-bottom:25px; text-align:center; font-weight:600; text-shadow:0 2px 4px rgba(140,190,255,0.4); }
+        .greeting { font-size:1.3rem; margin-bottom:25px; text-align:center; color:#2a4a6b; }
+        
+        .buttons-row { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-bottom:25px; }
+        .btn, .topic-btn, .prof-btn {
+            border:none; padding:14px 24px; border-radius:40px; font-size:1.1rem; font-weight:600;
+            color:#12385e; cursor:pointer; transition: all 0.2s; letter-spacing:0.5px;
+            background: linear-gradient(180deg, #f5fbff 0%, #cfe6fb 100%);
+            border:1px solid #8ec5ff; box-shadow:0 6px 14px rgba(70,120,190,0.25);
+        }
+        .btn:hover, .topic-btn:hover, .prof-btn:hover {
+            transform: translateY(-2px);
+            box-shadow:0 10px 20px rgba(70,120,190,0.4);
+            background: linear-gradient(180deg, #ffffff 0%, #b9dcff 100%);
+        }
+        
+        .topics-box { background:rgba(240,248,255,0.9); border-radius:24px; padding:18px 20px; margin-top:15px; border:1px solid #8ec5ff; box-shadow:0 4px 12px rgba(70,120,190,0.15); }
+        .topics-box h3 { color:#1e5b96; margin-bottom:12px; text-align:center; font-size: 1.2rem; }
+        .topic-buttons, .prof-buttons { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+        .topic-btn, .prof-btn { padding:8px 16px; font-size:0.95rem; }
+
+        .output-box { margin-top: 20px; }
+        
+        .student-info {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; justify-content: center;
+        }
+        .student-info input {
+            padding: 10px 15px; border-radius: 20px; border: 2px solid #a9cef0;
+            background: #fbfdff; font-size: 1rem; color: #17324d; outline: none; min-width: 150px;
+            box-shadow: inset 0 2px 6px rgba(70,120,190,0.08);
+        }
+        .student-info input:focus { border-color: #4a90d9; }
+
+        #timerDisplay {
+            text-align: center; font-size: 1.2rem; font-weight: 700; color: #1e5b96;
+            background: #eef7ff; border: 2px solid #8ec5ff;
+            border-radius: 20px; padding: 10px; margin: 15px auto; max-width: 300px;
+            transition: all 0.3s;
+        }
+
+        .progress-bar {
+            height: 8px; background: #cfe6fb; border-radius: 4px; margin-bottom: 20px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: #4a90d9; border-radius: 4px; transition: width 0.3s ease;
+        }
+
+        .task-card { background: #f5faff; border-radius: 24px; padding: 25px; border: 2px solid #8ec5ff; box-shadow: 0 6px 18px rgba(70,120,190,0.15); }
+        .task-header { margin-bottom: 15px; }
+        .task-header h2 { font-size: 1.4rem; color: #1e5b96; margin-bottom: 10px; }
+        .task-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 20px; color: #17324d; }
+        .highlight { background: rgba(74, 144, 217, 0.15); color: #1e5b96; padding: 2px 6px; border-radius: 6px; font-weight: bold; }
+
+        .slots-container { margin-bottom: 15px; }
+        .slots-container h4 { color: #2a4a6b; font-size: 0.95rem; margin-bottom: 8px; font-weight: 600; }
+        .slots-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        
+        .slot {
+            min-width: 65px; min-height: 45px; border: 2px dashed #a9cef0; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; padding: 5px 10px;
+            font-weight: bold; font-size: 1.1rem; color: #17324d; cursor: pointer; transition: all 0.2s;
+            background: #fbfdff;
+        }
+        .slot.drag-over { border-color: #4a90d9; background: rgba(74, 144, 217, 0.1); }
+        .slot:empty::before { content: attr(data-placeholder); color: #a9cef0; font-weight: normal; font-size: 1.2rem; }
+
+        .answer-box { display: flex; align-items: center; gap: 15px; margin-top: 20px; padding-top: 20px; border-top: 2px dashed #a9cef0; }
+        .answer-box h4 { color: #2a4a6b; font-size: 1rem; font-weight: 600; margin: 0; white-space: nowrap; }
+        .answer-input {
+            padding: 12px 20px; border-radius: 20px; border: 2px solid #a9cef0;
+            background: #fbfdff; font-size: 1.2rem; color: #17324d; font-weight: bold; outline: none; width: 200px;
+            box-shadow: inset 0 2px 6px rgba(70,120,190,0.08);
+        }
+        .answer-input:focus { border-color: #4a90d9; }
+
+        .tile-pool {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; padding: 15px;
+            background: rgba(240,248,255,0.9); border-radius: 20px; border: 1px solid #8ec5ff;
+            justify-content: center;
+        }
+        .tile {
+            padding: 8px 16px; border-radius: 8px; font-weight: bold; font-size: 1rem;
+            cursor: grab; user-select: none; transition: transform 0.1s;
+            box-shadow: 0 4px 8px rgba(70,120,190,0.2);
+        }
+        .tile:active { cursor: grabbing; transform: scale(0.95); }
+        
+        .tile-letter { background: #5b82ff; color: #fff; }
+        .tile-number { background: #ffd166; color: #12385e; }
+        .tile-unit { background: #a78bfa; color: #fff; }
+        .tile-operator { background: #6b7280; color: #fff; }
+
+        .controls { display: flex; justify-content: space-between; margin-top: 25px; gap: 10px; flex-wrap: wrap; }
+        
+        .btn-check { background: #2ecc71; color: #fff; border: none; padding: 12px 24px; border-radius: 30px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(46,204,113,0.4); }
+        .btn-check:hover { background: #3edc81; transform: translateY(-2px); }
+        
+        .btn-red { background: #ffe3e3; color: #a12d2d; border: 1px solid #f5c2c2; padding: 12px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-red:hover { background: #ffc9c9; transform: translateY(-2px); }
+        
+        .btn-blue { background: #4a90d9; color: #fff; border: none; padding: 12px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; margin-left: auto; transition: 0.2s; box-shadow: 0 4px 10px rgba(74,144,217,0.4); }
+        .btn-blue:hover { background: #5b9bd5; transform: translateY(-2px); }
+
+        #profResult { margin-top: 20px; padding: 20px; border-radius: 20px; background: #eef7ff; border: 2px solid #8ec5ff; }
+        .grade-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: 700; color: #fff; margin-left: 10px; }
+        .grade-5 { background: #2ecc71; }
+        .grade-4 { background: #4a90d9; }
+        .grade-3 { background: #f0ad4e; }
+        .grade-2 { background: #e0556a; }
+        
+        .hidden { display:none; }
+        .small-btn { padding:10px 20px; border-radius:30px; font-size:1rem; cursor:pointer; margin-top:10px; background:#cfe6fb; border:1px solid #8ec5ff; color:#12385e; font-weight:600; transition: 0.2s; }
+        .small-btn:hover { background:#b9dcff; transform: translateY(-2px); }
+
+        /* --- Стили для калькулятора --- */
+        .calculator {
+            position: fixed;
+            top: 50px;
+            right: 30px;
+            width: 240px;
+            background: rgba(250, 253, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid #8ec5ff;
+            border-radius: 16px;
+            padding: 0;
+            box-shadow: 0 10px 30px rgba(70,120,190,0.3);
+            z-index: 1000;
+            transition: opacity 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .calculator.hidden { opacity: 0; pointer-events: none; }
+        
+        /* Панель для перетаскивания */
+        .calc-header {
+            padding: 8px 15px;
+            background: #e6f2ff;
+            border-bottom: 1px solid #cfe6fb;
+            border-radius: 14px 14px 0 0;
+            cursor: grab;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #1e5b96;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        .calc-header:active { cursor: grabbing; }
+
+        .calc-body { padding: 15px; }
+        
+        .calc-display {
+            background: #f5faff;
+            border: 2px solid #a9cef0;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: right;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #17324d;
+            margin-bottom: 12px;
+            overflow: hidden;
+            word-wrap: break-word;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            box-shadow: inset 0 2px 6px rgba(70,120,190,0.08);
+        }
+        .calc-keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .calc-keys button {
+            padding: 10px 0;
+            border: none;
+            border-radius: 10px;
+            background: #e6f2ff;
+            color: #12385e;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 2px 5px rgba(70,120,190,0.15);
+        }
+        .calc-keys button:hover { background: #cfe6fb; }
+        .calc-keys button:active { transform: scale(0.95); }
+        .calc-keys .calc-equal { background: #4a90d9; color: white; grid-row: span 2; }
+        .calc-keys .calc-equal:hover { background: #5b9bd5; }
+        .calc-keys .calc-op { background: #ffd166; color: #12385e; }
+        .calc-keys .calc-op:hover { background: #ffdd88; }
+        .calc-keys .calc-clear { background: #ffe3e3; color: #a12d2d; }
+        .calc-keys .calc-clear:hover { background: #ffc9c9; }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="lamp-icon"></div>
+    <h1>📘 Репетитор по физике</h1>
+    
+    <!-- Главное меню -->
+    <div id="startBlock">
+        <div class="greeting">👋 Я твой репетитор по разделу 2. Механика. Чем могу помочь сегодня?</div>
+        <div class="buttons-row">
+            <button class="btn" id="formulasBtn">📐 Разобрать физический смысл формул</button>
+            <button class="btn" id="profBtn">🔧 Профессионально ориентированные задачи</button>
+        </div>
+        <div class="topics-box">
+            <h3>📚 Объяснить тему</h3>
+            <div class="topic-buttons" id="topicButtonsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Рабочая область -->
+    <div id="dynamicContent" class="hidden">
+        <div id="modeTitle" style="font-size:1.4rem; margin-bottom:15px; color:#1e5b96; text-align:center;"></div>
+        <div id="outputContainer" class="output-box"></div>
+        <button class="small-btn hidden" id="backBtn" style="margin-top: 20px; display: block; width: 100%;">⬅️ Вернуться к началу</button>
+    </div>
+</div>
+
+<!-- Калькулятор -->
+<div id="calculator" class="calculator hidden">
+    <div class="calc-header" id="calcDragHandle">
+        <span>Калькулятор</span>
+        <span>✥</span>
+    </div>
+    <div class="calc-body">
+        <div class="calc-display" id="calcDisplay">0</div>
+        <div class="calc-keys">
+            <button class="calc-clear" onclick="calcClear()">C</button>
+            <button class="calc-clear" onclick="calcBack()">⌫</button>
+            <button class="calc-op" onclick="calcInput('/')">÷</button>
+            <button class="calc-op" onclick="calcInput('*')">×</button>
+            
+            <button onclick="calcInput('7')">7</button>
+            <button onclick="calcInput('8')">8</button>
+            <button onclick="calcInput('9')">9</button>
+            <button class="calc-op" onclick="calcInput('-')">-</button>
+            
+            <button onclick="calcInput('4')">4</button>
+            <button onclick="calcInput('5')">5</button>
+            <button onclick="calcInput('6')">6</button>
+            <button class="calc-op" onclick="calcInput('+')">+</button>
+            
+            <button onclick="calcInput('1')">1</button>
+            <button onclick="calcInput('2')">2</button>
+            <button onclick="calcInput('3')">3</button>
+            <button class="calc-equal" onclick="calcCalculate()">=</button>
+            
+            <button onclick="calcInput('0')" style="grid-column: span 2;">0</button>
+            <button onclick="calcInput('.')">.</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- Калькулятор ---
+let calcCurrent = '0';
+let calcShouldReset = false;
+
+function calcInput(val) {
+    const display = document.getElementById('calcDisplay');
+    if (calcShouldReset) { calcCurrent = '0'; calcShouldReset = false; }
+    if (calcCurrent === '0' && val !== '.') { calcCurrent = val; } else { calcCurrent += val; }
+    display.innerText = calcCurrent;
+}
+function calcClear() { calcCurrent = '0'; calcShouldReset = false; document.getElementById('calcDisplay').innerText = calcCurrent; }
+function calcBack() { calcCurrent = calcCurrent.length > 1 ? calcCurrent.slice(0, -1) : '0'; document.getElementById('calcDisplay').innerText = calcCurrent; }
+function calcCalculate() {
+    const display = document.getElementById('calcDisplay');
+    try {
+        let expression = calcCurrent.replace(/×/g, '*').replace(/÷/g, '/');
+        if (/^[0-9+\-*/(). ]+$/.test(expression)) {
+            let result = Function('"use strict"; return (' + expression + ')')();
+            result = Math.round(result * 1000000) / 1000000;
+            calcCurrent = result.toString();
+            display.innerText = calcCurrent;
+            calcShouldReset = true;
+        } else { display.innerText = 'Ошибка'; calcCurrent = '0'; calcShouldReset = true; }
+    } catch (e) { display.innerText = 'Ошибка'; calcCurrent = '0'; calcShouldReset = true; }
+}
+
+// Перетаскивание калькулятора
+let isDragging = false;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+const calcEl = document.getElementById('calculator');
+const dragHandle = document.getElementById('calcDragHandle');
+
+dragHandle.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    dragOffsetX = e.clientX - calcEl.getBoundingClientRect().left;
+    dragOffsetY = e.clientY - calcEl.getBoundingClientRect().top;
+    // Переключаем с bottom/right на top/left
+    calcEl.style.bottom = 'auto';
+    calcEl.style.right = 'auto';
+    calcEl.style.left = calcEl.getBoundingClientRect().left + 'px';
+    calcEl.style.top = calcEl.getBoundingClientRect().top + 'px';
+});
+
+document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    let newX = e.clientX - dragOffsetX;
+    let newY = e.clientY - dragOffsetY;
+    
+    const maxX = window.innerWidth - calcEl.offsetWidth;
+    const maxY = window.innerHeight - calcEl.offsetHeight;
+    newX = Math.max(0, Math.min(newX, maxX));
+    newY = Math.max(0, Math.min(newY, maxY));
+
+    calcEl.style.left = newX + 'px';
+    calcEl.style.top = newY + 'px';
+});
+
+document.addEventListener('mouseup', () => { isDragging = false; });
+
+
+// --- Приложение ---
+(function() {
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycby-bgoFh5-VzIxDRn9alxZoW7F79pM32zLghrgDQ8y-HCAPdsdcAadz9Mk-z3yddcFV_g/exec';
+
+    const topicsDB = {
+        "скорость": { explanation: "Скорость — как быстро движешься. v = s / t.", examples: ["🚗 Автомеханик: спидометр показывает км/ч.","🔧 Оператор станка: скорость резания м/мин."], formula: "v = s / t", formulaExpl: "v (м/с), s (м), t (с).", question: "Тележка проехала 120 м за 40 с. Скорость (число в м/с)?", questionAnswer: "3" },
+        "ускорение": { explanation: "Ускорение — быстрота изменения скорости.", examples: ["🚗 Автомеханик: разгон до 100 км/ч.","🔧 Сварщик: плавное ведение горелки – ускорение почти ноль."], formula: "a = (v - v₀) / t", formulaExpl: "a (м/с²), v, v₀ (м/с), t (с).", question: "Погрузчик с 0 до 4 м/с за 8 с. Ускорение (число в м/с²)?", questionAnswer: "0.5" },
+        "сила трения": { explanation: "Сила трения — сопротивление скольжению.", examples: ["🔩 Оператор: смазка уменьшает трение.","🚛 Автомеханик: тормозные колодки."], formula: "Fтр = μ × N (N = mg)", formulaExpl: "μ — коэф. трения, N — реакция опоры (Н).", question: "Ящик 20 кг, μ=0.4. Сила трения (число в Н)? (g≈10)", questionAnswer: "80" },
+        "законы ньютона": { explanation: "1-й: покой или равномерное движение. 2-й: F=ma. 3-й: действие=противодействие.", examples: ["🚚 Инерция груза при торможении.","🔨 Отдача молотка."], formula: "F = m × a", formulaExpl: "F (Н), m (кг), a (м/с²).", question: "Тележка 50 кг, сила 200 Н. Ускорение (число в м/с²)?", questionAnswer: "4" },
+        "работа и мощность": { explanation: "Работа A = F·S, мощность P = A / t.", examples: ["🏗️ Кран: груз 200 кг на 10 м — работа 20 кДж.","🔌 Сварка: 5 кВт."], formula: "A = F × S, P = A / t", formulaExpl: "A (Дж), F (Н), S (м), P (Вт), t (с).", question: "Сила 600 Н, высота 3 м, время 2 с. Мощность (число в Вт)?", questionAnswer: "900" },
+        "энергия": { explanation: "Кинетическая Eк = mv²/2, потенциальная Eп = mgh.", examples: ["🚲 Маховик запасает энергию.","🏗️ Груз на высоте."], formula: "Eк = m·v²/2, Eп = m·g·h", formulaExpl: "m (кг), v (м/с), h (м), g≈10.", question: "Мяч 0.5 кг, скорость 4 м/с. Eк (число в Дж)?", questionAnswer: "4" },
+        "импульс": { explanation: "p = m·v. Сохраняется в замкнутой системе.", examples: ["🔫 Отдача электрода.","🚛 Столкновение машин."], formula: "p = m × v", formulaExpl: "p (кг·м/с).", question: "Тележка 30 кг, 2 м/с. Импульс (число)?", questionAnswer: "60" },
+        "закон сохранения импульса": { explanation: "Сумма импульсов до равна сумме после.", examples: ["🚂 Сцепка вагонов.","🔫 Монтажный пистолет."], formula: "m₁v₁ + m₂v₂ = m₁u₁ + m₂u₂", formulaExpl: "массы (кг), скорости (м/с).", question: "Шары 1 кг (2 м/с) и 2 кг (-1 м/с) слипаются. Общая скорость (число)?", questionAnswer: "0" },
+        "тепловые явления": { explanation: "Q = c·m·Δt. Теплота передаётся от горячего к холодному.", examples: ["🔥 Сварка: нагрев металла.","🍳 Нагрев воды."], formula: "Q = c × m × Δt", formulaExpl: "c (Дж/(кг·°C)), m (кг), Δt (°C).", question: "Сталь 2 кг, Δt=50°C, c=500. Теплота (число в Дж)?", questionAnswer: "50000" },
+        "система си и перевод единиц": { explanation: "В физике используют СИ: метры, секунды, килограммы.", examples: ["🚗 72 км/ч = 20 м/с.","🔧 5 мм = 0.005 м."], formula: "1 км/ч = 1/3.6 м/с, 1 см = 0.01 м, 1 т = 1000 кг.", formulaExpl: "Умножай или дели на коэффициент.", questions: [{ q: "36 км/ч в м/с (число)", a: "10" }, { q: "72 км/ч в м/с (число)", a: "20" }, { q: "90 км/ч в м/с (число)", a: "25" }, { q: "5 мин в секунды (число)", a: "300" }, { q: "100 см в метры (число)", a: "1" }, { q: "250 см в метры (число)", a: "2.5" }, { q: "150 г в кг (число)", a: "0.15" }, { q: "3 т в кг (число)", a: "3000" }] }
+    };
+
+    const formulasDB = [
+        { name: "Скорость (равномерное движение)", formula: "v = s / t", desc: "v — скорость (м/с), s — путь (м), t — время (с)." },
+        { name: "Ускорение", formula: "a = (v - v₀) / t", desc: "a — ускорение (м/с²), v — конечная скорость, v₀ — начальная, t — время." },
+        { name: "Второй закон Ньютона", formula: "F = m × a", desc: "F — сила (Н), m — масса (кг), a — ускорение (м/с²)." },
+        { name: "Сила трения", formula: "Fтр = μ × N (N = mg)", desc: "μ — коэффициент трения, N — реакция опоры (Н)." },
+        { name: "Работа", formula: "A = F × S", desc: "A — работа (Дж), F — сила (Н), S — путь (м)." },
+        { name: "Мощность", formula: "P = A / t", desc: "P — мощность (Вт), A — работа (Дж), t — время (с)." },
+        { name: "Кинетическая энергия", formula: "Eк = m·v² / 2", desc: "Eк — энергия движения (Дж), m — масса (кг), v — скорость (м/с)." },
+        { name: "Потенциальная энергия", formula: "Eп = m·g·h", desc: "Eп — энергия высоты (Дж), m — масса (кг), g≈10 м/с², h — высота (м)." },
+        { name: "Импульс", formula: "p = m × v", desc: "p — импульс (кг·м/с), m — масса, v — скорость." },
+        { name: "Закон сохранения импульса", formula: "m₁v₁ + m₂v₂ = m₁u₁ + m₂u₂", desc: "Сумма импульсов до удара равна сумме после." },
+        { name: "Количество теплоты", formula: "Q = c × m × Δt", desc: "Q — теплота (Дж), c — теплоёмкость, m — масса (кг), Δt — изменение температуры." }
+    ];
+
+    const professionsDB = {
+        "Сварщик": { description: "Профессиональные задачи по механике для сварщика.", tasks: [
+            { q: "Баллон с газом катят по цеху 24 м за 12 с. Найди скорость (м/с).", a: "2", explain: "v = s/t = 24/12 = 2 м/с." },
+            { q: "Тележка с оборудованием разгоняется с 0 до 3 м/с за 6 с. Ускорение (м/с²)?", a: "0.5", explain: "a = (3-0)/6 = 0.5 м/с²." },
+            { q: "Масса баллона 40 кг. Найди силу тяжести (Н, g=10).", a: "400", explain: "F = mg = 40·10 = 400 Н." },
+            { q: "Тележку 50 кг толкают с силой 200 Н. Ускорение (м/с²)?", a: "4", explain: "По 2-му закону Ньютона: a = F/m = 200/50 = 4 м/с²." },
+            { q: "Ящик 20 кг, коэффициент трения μ=0.3. Сила трения (Н, g=10)?", a: "60", explain: "Fтр = μmg = 0.3·20·10 = 60 Н." },
+            { q: "Баллон 40 кг катится со скоростью 2 м/с. Импульс (кг·м/с)?", a: "80", explain: "p = m·v = 40·2 = 80 кг·м/с." },
+            { q: "Тележка 60 кг (1 м/с) сцепляется с неподвижной 40 кг. Общая скорость (м/с)?", a: "0.6", explain: "ЗСИ: 60·1 + 40·0 = (60+40)·u ⇒ u = 60/100 = 0.6 м/с." },
+            { q: "Сталь 2 кг нагрели на 50°C (c=500). Теплота (Дж)?", a: "50000", explain: "Q = cmΔt = 500·2·50 = 50 000 Дж." },
+            { q: "Деталь 0.5 кг движется со скоростью 4 м/с. Eк (Дж)?", a: "4", explain: "Eк = mv²/2 = 0.5·16/2 = 4 Дж." },
+            { q: "Баллон 40 кг подняли на 1.2 м. Eп (Дж, g=10)?", a: "480", explain: "Eп = mgh = 40·10·1.2 = 480 Дж." }
+        ]},
+        "Сварочное производство": { description: "Профессиональные задачи по механике для технолога сварочного производства.", tasks: [
+            { q: "Шов длиной 2 м (2000 мм) варят за 200 с. Скорость сварки (мм/с)?", a: "10", explain: "v = s/t = 2000/200 = 10 мм/с." },
+            { q: "Каретка автомата разгоняется с 0 до 0.2 м/с за 0.5 с. Ускорение (м/с²)?", a: "0.4", explain: "a = (0.2-0)/0.5 = 0.4 м/с²." },
+            { q: "Масса каретки 25 кг. Сила тяжести (Н, g=10)?", a: "250", explain: "F = mg = 25·10 = 250 Н." },
+            { q: "Каретку 20 кг толкают с силой 60 Н. Ускорение (м/с²)?", a: "3", explain: "a = F/m = 60/20 = 3 м/с²." },
+            { q: "Каретка 30 кг, μ=0.2. Сила трения (Н, g=10)?", a: "60", explain: "Fтр = μmg = 0.2·30·10 = 60 Н." },
+            { q: "Каретка 25 кг движется 0.8 м/с. Импульс (кг·м/с)?", a: "20", explain: "p = m·v = 25·0.8 = 20 кг·м/с." },
+            { q: "Каретка 20 кг (0.5 м/с) сцепляется с неподвижной 30 кг. Общая скорость (м/с)?", a: "0.2", explain: "ЗСИ: 20·0.5 + 30·0 = (20+30)·u ⇒ u = 10/50 = 0.2 м/с." },
+            { q: "Деталь 3 кг нагрели на 200°C (c=500). Теплота (кДж)?", a: "300", explain: "Q = cmΔt = 500·3·200 = 300 000 Дж = 300 кДж." },
+            { q: "Каретка 10 кг движется 2 м/с. Eк (Дж)?", a: "20", explain: "Eк = mv²/2 = 10·4/2 = 20 Дж." },
+            { q: "Деталь 5 кг подняли на 2 м. Eп (Дж, g=10)?", a: "100", explain: "Eп = mgh = 5·10·2 = 100 Дж." }
+        ]},
+        "Оператор-наладчик металлообрабатывающих станков": { description: "Профессиональные задачи по механике для оператора станков.", tasks: [
+            { q: "Суппорт проходит 120 мм за 4 с. Скорость (мм/с)?", a: "30", explain: "v = s/t = 120/4 = 30 мм/с." },
+            { q: "Шпиндель разогнался до 314 рад/с за 2 с. Угловое ускорение (рад/с²)?", a: "157", explain: "ε = Δω/Δt = 314/2 = 157 рад/с²." },
+            { q: "Заготовка 8 кг. Сила тяжести (Н, g=10)?", a: "80", explain: "F = mg = 8·10 = 80 Н." },
+            { q: "Суппорт 50 кг, сила 150 Н. Ускорение (м/с²)?", a: "3", explain: "a = F/m = 150/50 = 3 м/с²." },
+            { q: "Суппорт 40 кг, μ=0.15. Сила трения (Н, g=10)?", a: "60", explain: "Fтр = μmg = 0.15·40·10 = 60 Н." },
+            { q: "Заготовка 4 кг движется 3 м/с. Импульс (кг·м/с)?", a: "12", explain: "p = m·v = 4·3 = 12 кг·м/с." },
+            { q: "Заготовка 6 кг (2 м/с) сцепляется с неподвижной 4 кг. Общая скорость (м/с)?", a: "1.2", explain: "ЗСИ: 6·2 + 4·0 = (6+4)·u ⇒ u = 12/10 = 1.2 м/с." },
+            { q: "Деталь 4 кг нагрелась на 25°C (c=500). Теплота (Дж)?", a: "50000", explain: "Q = cmΔt = 500·4·25 = 50 000 Дж." },
+            { q: "Деталь 2 кг движется 5 м/с. Eк (Дж)?", a: "25", explain: "Eк = mv²/2 = 2·25/2 = 25 Дж." },
+            { q: "Заготовку 10 кг подняли на 1.5 м. Eп (Дж, g=10)?", a: "150", explain: "Eп = mgh = 10·10·1.5 = 150 Дж." }
+        ]},
+        "Оператор информационных систем и ресурсов": { description: "Профессиональные задачи по механике для оператора IT.", tasks: [
+            { q: "Робот-курьер проехал 60 м за 30 с. Скорость (м/с)?", a: "2", explain: "v = s/t = 60/30 = 2 м/с." },
+            { q: "Дрон разгоняется с 0 до 8 м/с за 4 с. Ускорение (м/с²)?", a: "2", explain: "a = (8-0)/4 = 2 м/с²." },
+            { q: "Сервер массой 20 кг. Сила тяжести (Н, g=10)?", a: "200", explain: "F = mg = 20·10 = 200 Н." },
+            { q: "Тележку с сервером 40 кг толкают с силой 80 Н. Ускорение (м/с²)?", a: "2", explain: "a = F/m = 80/40 = 2 м/с²." },
+            { q: "Тележка 30 кг, μ=0.2. Сила трения (Н, g=10)?", a: "60", explain: "Fтр = μmg = 0.2·30·10 = 60 Н." },
+            { q: "Тележка с оборудованием 50 кг движется 1 м/с. Импульс (кг·м/с)?", a: "50", explain: "p = m·v = 50·1 = 50 кг·м/с." },
+            { q: "Тележка 30 кг (2 м/с) сцепляется с неподвижной 10 кг. Общая скорость (м/с)?", a: "1.5", explain: "ЗСИ: 30·2 + 10·0 = (30+10)·u ⇒ u = 60/40 = 1.5 м/с." },
+            { q: "Блок питания 2 кг нагрелся на 30°C (c=400). Теплота (Дж)?", a: "24000", explain: "Q = cmΔt = 400·2·30 = 24 000 Дж." },
+            { q: "Тележка 8 кг движется 2 м/с. Eк (Дж)?", a: "16", explain: "Eк = mv²/2 = 8·4/2 = 16 Дж." },
+            { q: "Сервер 20 кг подняли на 0.5 м. Eп (Дж, g=10)?", a: "100", explain: "Eп = mgh = 20·10·0.5 = 100 Дж." }
+        ]},
+        "Мастер по ремонту и обслуживанию автомобилей": { description: "Профессиональные задачи по механике для автомеханика.", tasks: [
+            { q: "Автомобиль проехал 200 м за 20 с. Скорость (м/с)?", a: "10", explain: "v = s/t = 200/20 = 10 м/с." },
+            { q: "Автомобиль разгоняется с 0 до 20 м/с за 8 с. Ускорение (м/с²)?", a: "2.5", explain: "a = (20-0)/8 = 2.5 м/с²." },
+            { q: "Автомобиль 1200 кг. Сила тяжести (Н, g=10)?", a: "12000", explain: "F = mg = 1200·10 = 12 000 Н." },
+            { q: "Автомобиль 1000 кг, сила тяги 3000 Н. Ускорение (м/с²)?", a: "3", explain: "a = F/m = 3000/1000 = 3 м/с²." },
+            { q: "Автомобиль 1000 кг, μ=0.5. Сила трения (Н, g=10)?", a: "5000", explain: "Fтр = μmg = 0.5·1000·10 = 5000 Н." },
+            { q: "Автомобиль 1500 кг движется 20 м/с. Импульс (кг·м/с)?", a: "30000", explain: "p = m·v = 1500·20 = 30 000 кг·м/с." },
+            { q: "Вагон 20 т (1 м/с) сцепляется с неподвижным 5 т. Общая скорость (м/с)?", a: "0.8", explain: "ЗСИ: 20·1 + 5·0 = (20+5)·u ⇒ u = 20/25 = 0.8 м/с." },
+            { q: "Двигатель 50 кг нагрелся на 60°C (c=500). Теплота (МДж)?", a: "1.5", explain: "Q = cmΔt = 500·50·60 = 1 500 000 Дж = 1.5 МДж." },
+            { q: "Автомобиль 1000 кг движется 10 м/с. Eк (кДж)?", a: "50", explain: "Eк = mv²/2 = 1000·100/2 = 50 000 Дж = 50 кДж." },
+            { q: "Автомобиль 1000 кг подняли на 2 м. Eп (кДж, g=10)?", a: "20", explain: "Eп = mgh = 1000·10·2 = 20 000 Дж = 20 кДж." }
+        ]},
+        "Мастер по ремонту и обслуживанию инженерных систем ЖКХ": { description: "Профессиональные задачи по механике для мастера ЖКХ.", tasks: [
+            { q: "Вода проходит по трубе 30 м за 15 с. Скорость (м/с)?", a: "2", explain: "v = s/t = 30/15 = 2 м/с." },
+            { q: "Насос разгоняет воду с 0 до 4 м/с за 2 с. Ускорение (м/с²)?", a: "2", explain: "a = (4-0)/2 = 2 м/с²." },
+            { q: "Бак с водой 100 кг. Сила тяжести (Н, g=10)?", a: "1000", explain: "F = mg = 100·10 = 1000 Н." },
+            { q: "Тележку с баком 200 кг толкают силой 400 Н. Ускорение (м/с²)?", a: "2", explain: "a = F/m = 400/200 = 2 м/с²." },
+            { q: "Тележка 100 кг, μ=0.2. Сила трения (Н, g=10)?", a: "200", explain: "Fтр = μmg = 0.2·100·10 = 200 Н." },
+            { q: "Поток воды 5 кг движется 2 м/с. Импульс (кг·м/с)?", a: "10", explain: "p = m·v = 5·2 = 10 кг·м/с." },
+            { q: "Тележка 50 кг (2 м/с) сцепляется с неподвижной 50 кг. Общая скорость (м/с)?", a: "1", explain: "ЗСИ: 50·2 + 50·0 = (50+50)·u ⇒ u = 100/100 = 1 м/с." },
+            { q: "Вода 10 кг нагрелась на 30°C (c=4200). Теплота (МДж)?", a: "1.26", explain: "Q = cmΔt = 4200·10·30 = 1 260 000 Дж = 1.26 МДж." },
+            { q: "Вода 4 кг движется 3 м/с. Eк (Дж)?", a: "18", explain: "Eк = mv²/2 = 4·9/2 = 18 Дж." },
+            { q: "Бак 100 кг подняли на 5 м. Eп (кДж, g=10)?", a: "5", explain: "Eп = mgh = 100·10·5 = 5000 Дж = 5 кДж." }
+        ]},
+        "Техническое обслуживание и ремонт двигателей автомобилей": { description: "Углублённые задачи по механике для специалиста по двигателям.", tasks: [
+            { q: "Автомобиль проехал 450 м за 30 с. Скорость (м/с)?", a: "15", explain: "v = s/t = 450/30 = 15 м/с." },
+            { q: "Автомобиль разгоняется с 5 до 25 м/с за 10 с. Ускорение (м/с²)?", a: "2", explain: "a = (25-5)/10 = 2 м/с²." },
+            { q: "Двигатель 200 кг. Сила тяжести (Н, g=10)?", a: "2000", explain: "F = mg = 200·10 = 2000 Н." },
+            { q: "Автомобиль 1400 кг, сила тяги 2800 Н. Ускорение (м/с²)?", a: "2", explain: "a = F/m = 2800/1400 = 2 м/с²." },
+            { q: "Автомобиль 1400 кг, μ=0.4. Сила трения (Н, g=10)?", a: "5600", explain: "Fтр = μmg = 0.4·1400·10 = 5600 Н." },
+            { q: "Автомобиль 1400 кг движется 20 м/с. Импульс (кг·м/с)?", a: "28000", explain: "p = m·v = 1400·20 = 28 000 кг·м/с." },
+            { q: "Вагон 30 т (1 м/с) сцепляется с неподвижным 10 т. Общая скорость (м/с)?", a: "0.75", explain: "ЗСИ: 30·1 + 10·0 = (30+10)·u ⇒ u = 30/40 = 0.75 м/с." },
+            { q: "Масло 5 кг нагрелось на 50°C (c=2000). Теплота (кДж)?", a: "500", explain: "Q = cmΔt = 2000·5·50 = 500 000 Дж = 500 кДж." },
+            { q: "Автомобиль 1000 кг движется 20 м/с. Eк (кДж)?", a: "200", explain: "Eк = mv²/2 = 1000·400/2 = 200 000 Дж = 200 кДж." },
+            { q: "Двигатель 200 кг подняли на 1.5 м. Eп (Дж, g=10)?", a: "3000", explain: "Eп = mgh = 200·10·1.5 = 3000 Дж." }
+        ]}
+    };
+
+    const startBlock = document.getElementById('startBlock');
+    const dynamicContent = document.getElementById('dynamicContent');
+    const modeTitle = document.getElementById('modeTitle');
+    const outputContainer = document.getElementById('outputContainer');
+    const backBtn = document.getElementById('backBtn');
+    const formulasBtn = document.getElementById('formulasBtn');
+    const profBtn = document.getElementById('profBtn');
+    const topicButtonsContainer = document.getElementById('topicButtonsContainer');
+    const calculator = document.getElementById('calculator');
+
+    let currentProf = null;
+    let currentProfKey = null;
+    let currentTaskIndex = 0;
+    let userAnswers = {};
+
+    let timerInterval = null;
+    let timeLeft = 1800;
+
+    function extractNumber(str) {
+        if (!str) return NaN;
+        const cleaned = str.replace(',', '.').replace(/[^\d.-]/g, '');
+        return parseFloat(cleaned);
+    }
+
+    function startTimer() {
+        stopTimer();
+        timeLeft = 1800;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerUI();
+            if (timeLeft <= 0) {
+                stopTimer();
+                alert("Время вышло! Приложение автоматически проверит ваши ответы.");
+                checkAllTasks(true);
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function updateTimerUI() {
+        const display = document.getElementById('timerDisplay');
+        if (!display) return;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        display.textContent = `⏳ Осталось: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeLeft <= 300) {
+            display.style.color = '#e0556a'; display.style.borderColor = '#e0556a'; display.style.background = '#ffe3e3';
+        } else {
+            display.style.color = '#1e5b96'; display.style.borderColor = '#8ec5ff'; display.style.background = '#eef7ff';
+        }
+    }
+
+    async function sendToGoogleSheet(lastName, firstName, group, grade) {
+        const payload = JSON.stringify({ lastName, firstName, group, grade });
+        try {
+            const response = await fetch(GAS_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: payload
+            });
+            const text = await response.text();
+            const result = JSON.parse(text);
+            if (result.status && result.status !== 'success') throw new Error(result.message);
+            return result;
+        } catch (err) {
+            console.error('Ошибка:', err);
+            throw err;
+        }
+    }
+
+    function renderTopicButtons() {
+        topicButtonsContainer.innerHTML = '';
+        Object.keys(topicsDB).forEach(topicKey => {
+            const btn = document.createElement('button');
+            btn.className = 'topic-btn'; btn.textContent = topicKey;
+            btn.addEventListener('click', () => showTopicExplanation(topicKey));
+            topicButtonsContainer.appendChild(btn);
+        });
+    }
+
+    function showTopicExplanation(topicKey) {
+        const data = topicsDB[topicKey];
+        if (!data) return;
+        startBlock.classList.add('hidden'); dynamicContent.classList.remove('hidden');
+        backBtn.classList.remove('hidden');
+        modeTitle.textContent = `📖 Объяснение: ${topicKey}`;
+        
+        let html = `<h3 style="color:#1e5b96; margin-bottom:10px;">🧠 Объяснение</h3><p style="margin-bottom:15px; color:#2a4a6b;">${data.explanation}</p>`;
+        html += `<h3 style="color:#1e5b96; margin-bottom:10px;">🔍 Примеры</h3>`;
+        data.examples.forEach((ex,i) => html += `<p style="margin-bottom:5px; color:#2a4a6b;"><strong>${i+1}.</strong> ${ex}</p>`);
+        html += `<h3 style="color:#1e5b96; margin:20px 0 10px;">📐 Формула</h3><p><strong style="font-size:1.2rem; color:#1e5b96;">${data.formula}</strong><br><span style="color:#2a4a6b;">${data.formulaExpl}</span></p>`;
+        
+        outputContainer.innerHTML = html;
+    }
+
+    function setupFormulasMode() {
+        stopTimer();
+        calculator.classList.add('hidden');
+        modeTitle.textContent = '📐 Физический смысл формул';
+        let html = '';
+        formulasDB.forEach(f => {
+            html += `<div style="background:#f5faff; padding:15px; margin-bottom:10px; border-radius:16px; border-left:4px solid #4a90d9; border: 1px solid #8ec5ff;">
+                <strong style="color:#1e5b96; font-size:1.1rem;">${f.name}</strong><br>
+                <em style="color:#4a90d9; font-size:1.1rem; font-style:normal; font-weight:bold;">${f.formula}</em><br>
+                <span style="color:#2a4a6b; font-size:0.95rem;">${f.desc}</span></div>`;
+        });
+        outputContainer.innerHTML = html;
+    }
+
+    function setupProfessionsMode() {
+        stopTimer();
+        calculator.classList.add('hidden');
+        modeTitle.textContent = '🔧 Профессионально ориентированные задачи';
+        let btnsHtml = '<p style="text-align:center; margin-bottom:15px; color:#2a4a6b;">Выбери свою специальность:</p><div class="prof-buttons">';
+        Object.keys(professionsDB).forEach(p => { btnsHtml += `<button class="prof-btn" data-prof="${p}">${p}</button>`; });
+        btnsHtml += '</div>';
+        outputContainer.innerHTML = btnsHtml;
+        document.querySelectorAll('.prof-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => showProfession(e.target.getAttribute('data-prof')));
+        });
+    }
+
+    function showProfession(profKey) {
+        currentProf = professionsDB[profKey];
+        currentProfKey = profKey;
+        currentTaskIndex = 0;
+        userAnswers = {};
+
+        calculator.classList.remove('hidden');
+
+        outputContainer.innerHTML = `
+            <div class="student-info">
+                <input type="text" id="lastName" placeholder="Фамилия" required>
+                <input type="text" id="firstName" placeholder="Имя" required>
+                <input type="text" id="group" placeholder="Группа" required>
+            </div>
+            <div id="timerDisplay">⏳ Осталось: 30:00</div>
+            <div id="wizardContainer"></div>
+        `;
+
+        startTimer();
+        renderTask(0);
+    }
+
+    function renderTask(index) {
+        currentTaskIndex = index;
+        const task = currentProf.tasks[index];
+        const wizardContainer = document.getElementById('wizardContainer');
+        
+        const highlightedQ = task.q.replace(/(\d+(?:\.\d+)?)/g, '<span class="highlight">$1</span>');
+
+        wizardContainer.innerHTML = `
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: ${(index + 1) * 10}%"></div>
+            </div>
+            <div class="task-card">
+                <div class="task-header">
+                    <h2>Задача ${index + 1}. ${currentProfKey}</h2>
+                </div>
+                <div class="task-text">${highlightedQ}</div>
+                
+                <div class="slots-container">
+                    <h4>Дано:</h4>
+                    <div class="slots-row" id="danoSlots">
+                        <div class="slot" data-placeholder="+"></div>
+                        <div class="slot" data-placeholder="+"></div>
+                        <div class="slot" data-placeholder="+"></div>
+                        <div class="slot" data-placeholder="+"></div>
+                    </div>
+                    
+                    <h4>Найти:</h4>
+                    <div class="slots-row" id="findSlots">
+                        <div class="slot" data-placeholder="?"></div>
+                    </div>
+                    
+                    <h4>Формула:</h4>
+                    <div class="slots-row" id="formulaSlots">
+                        <div class="slot" data-placeholder="+"></div>
+                        <div class="slot" data-placeholder="+"></div>
+                        <div class="slot" data-placeholder="+"></div>
+                    </div>
+                </div>
+
+                <div class="answer-box">
+                    <h4>Ответ (число):</h4>
+                    <input type="text" id="finalAnswer" class="answer-input" placeholder="Введите число...">
+                </div>
+
+                <!-- НОВЫЙ БЛОК ПРОВЕРКИ ДЛЯ КАЖДОЙ ЗАДАЧИ -->
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn-check" id="checkTaskBtn">Проверить ответ</button>
+                    <p id="taskFeedback" style="margin-top: 10px; font-weight: bold; min-height: 24px;"></p>
+                    <button class="small-btn" id="showExplainBtn" style="display: none; background: #ffd166; border-color: #ffd166; color: #12385e;">💡 Показать пояснение</button>
+                    <div id="explainText" style="display: none; margin-top: 15px; background: #fff; padding: 15px; border-radius: 12px; border: 1px solid #8ec5ff; text-align: left; color: #2a4a6b;"></div>
+                </div>
+
+            </div>
+
+            <div class="tile-pool" id="tilePool"></div>
+
+            <div class="controls">
+                <button id="resetBtn" class="btn-red">↺ Сброс</button>
+                <button id="nextBtn" class="btn-blue">${index === 9 ? '✅ Завершить и проверить' : 'Дальше →'}</button>
+            </div>
+        `;
+
+        generateTiles(task.q);
+
+        if (userAnswers[index]) {
+            const saved = userAnswers[index];
+            const slots = document.querySelectorAll('.slot');
+            saved.slots.forEach((text, i) => {
+                if (slots[i] && text) slots[i].innerText = text;
+            });
+            document.getElementById('finalAnswer').value = saved.answer || '';
+        }
+
+        // Обработчик проверки текущей задачи
+        document.getElementById('checkTaskBtn').onclick = () => {
+            const userAns = document.getElementById('finalAnswer').value.trim();
+            const userNum = extractNumber(userAns);
+            const correctNum = extractNumber(task.a);
+            const fb = document.getElementById('taskFeedback');
+            const explainBtn = document.getElementById('showExplainBtn');
+
+            if (isNaN(userNum)) {
+                fb.innerHTML = '<span style="color: #e0556a;">⚠️ Введи число.</span>';
+            } else if (Math.abs(userNum - correctNum) < 0.001) {
+                fb.innerHTML = '<span style="color: #2ecc71;">✅ Верно!</span>';
+                explainBtn.style.display = 'none';
+                document.getElementById('explainText').style.display = 'none';
+            } else {
+                fb.innerHTML = '<span style="color: #e0556a;">❌ Неверно.</span>';
+                explainBtn.style.display = 'inline-block';
+            }
+        };
+
+        // Обработчик показа пояснения
+        document.getElementById('showExplainBtn').onclick = () => {
+            const exp = document.getElementById('explainText');
+            exp.innerHTML = `<strong>Решение:</strong><br>${task.explain}`;
+            exp.style.display = 'block';
+            document.getElementById('showExplainBtn').style.display = 'none';
+        };
+
+        document.getElementById('nextBtn').onclick = () => {
+            saveCurrentTask();
+            if (index === 9) {
+                checkAllTasks(false);
+            } else {
+                renderTask(index + 1);
+            }
+        };
+
+        document.getElementById('resetBtn').onclick = () => {
+            document.querySelectorAll('.slot').forEach(s => s.innerText = '');
+            document.getElementById('finalAnswer').value = '';
+            document.getElementById('taskFeedback').innerHTML = '';
+            document.getElementById('explainText').style.display = 'none';
+            document.getElementById('showExplainBtn').style.display = 'none';
+        };
+
+        setupDragAndDrop();
+    }
+
+    function generateTiles(questionText) {
+        const tilePool = document.getElementById('tilePool');
+        tilePool.innerHTML = '';
+        
+        const numbers = questionText.match(/\d+(\.\d+)?/g) || [];
+        const uniqueNumbers = [...new Set(numbers)];
+
+        const letters = ['S', 't', 'v', 'a', 'm', 'F', 'A', 'N', 'p', 'E'];
+        const units = ['м', 'с', 'кг', 'Н', 'Дж', 'Вт', 'м/с', 'м/с²'];
+        const operators = ['=', '/', '·', '+', '−', '(', ')'];
+
+        const createTile = (text, type) => {
+            const tile = document.createElement('div');
+            tile.className = `tile tile-${type}`;
+            tile.innerText = text;
+            tile.draggable = true;
+            tile.addEventListener('dragstart', e => {
+                e.dataTransfer.setData('text/plain', text);
+                e.dataTransfer.effectAllowed = 'copy';
+            });
+            return tile;
+        };
+
+        uniqueNumbers.forEach(n => tilePool.appendChild(createTile(n, 'number')));
+        letters.forEach(l => tilePool.appendChild(createTile(l, 'letter')));
+        units.forEach(u => tilePool.appendChild(createTile(u, 'unit')));
+        operators.forEach(o => tilePool.appendChild(createTile(o, 'operator')));
+    }
+
+    function setupDragAndDrop() {
+        const slots = document.querySelectorAll('.slot');
+        
+        slots.forEach(slot => {
+            slot.addEventListener('dragover', e => {
+                e.preventDefault();
+                slot.classList.add('drag-over');
+            });
+            
+            slot.addEventListener('dragleave', () => {
+                slot.classList.remove('drag-over');
+            });
+            
+            slot.addEventListener('drop', e => {
+                e.preventDefault();
+                slot.classList.remove('drag-over');
+                const data = e.dataTransfer.getData('text/plain');
+                if (slot.innerText.trim() === '') {
+                    slot.innerText = data;
+                } else {
+                    slot.innerText += ' ' + data;
+                }
+            });
+
+            slot.addEventListener('dblclick', () => {
+                slot.innerText = '';
+            });
+        });
+    }
+
+    function saveCurrentTask() {
+        const slots = Array.from(document.querySelectorAll('.slot')).map(s => s.innerText.trim());
+        const answer = document.getElementById('finalAnswer').value.trim();
+        userAnswers[currentTaskIndex] = { slots, answer };
+    }
+
+    async function checkAllTasks(isAutoSubmit = false) {
+        stopTimer();
+        calculator.classList.add('hidden');
+
+        let lastName = document.getElementById('lastName').value.trim();
+        let firstName = document.getElementById('firstName').value.trim();
+        let group = document.getElementById('group').value.trim();
+
+        if (!isAutoSubmit) {
+            if (!lastName || !firstName || !group) {
+                alert('Пожалуйста, заполните фамилию, имя и группу.');
+                if (!timerInterval) startTimer();
+                return;
+            }
+        } else {
+            if (!lastName) lastName = "Не указано";
+            if (!firstName) firstName = "Не указано";
+            if (!group) group = "Не указано";
+        }
+
+        let correctCount = 0;
+        let unansweredCount = 0;
+
+        currentProf.tasks.forEach((task, idx) => {
+            const userAns = userAnswers[idx]?.answer || '';
+            const userNum = extractNumber(userAns);
+            const correctNum = extractNumber(task.a);
+            const isCorrect = !isNaN(userNum) && Math.abs(userNum - correctNum) < 0.001;
+
+            if (!userAns) {
+                unansweredCount++;
+            } else if (isCorrect) {
+                correctCount++;
+            }
+        });
+
+        let grade, gradeText, message, gradeClass;
+        if (correctCount === 10) {
+            grade = 5; gradeText = 'Отлично'; message = '🏆 Превосходно! Вы настоящий мастер своего дела! Так держать!'; gradeClass = 'grade-5';
+        } else if (correctCount >= 8) {
+            grade = 4; gradeText = 'Хорошо'; message = '👍 Хорошая работа! Ещё немного практики, и будет отлично!'; gradeClass = 'grade-4';
+        } else if (correctCount >= 6) {
+            grade = 3; gradeText = 'Удовлетворительно'; message = '📚 Неплохо, но стоит повторить материал и попрактиковаться.'; gradeClass = 'grade-3';
+        } else {
+            grade = 2; gradeText = 'Неудовлетворительно'; message = '💡 Нужно больше практики. Разберите пояснения и попробуйте ещё раз!'; gradeClass = 'grade-2';
+        }
+
+        outputContainer.innerHTML = `
+            <div id="profResult" style="text-align:center;">
+                <h3 style="color:#1e5b96;">Результат: <span class="grade-badge ${gradeClass}">${grade} — ${gradeText}</span></h3>
+                <p style="margin: 15px 0; color:#2a4a6b;">${message}</p>
+                <p style="color:#17324d;">Правильно решено: <strong>${correctCount}</strong> из 10 задач.
+                ${unansweredCount > 0 ? `<br>Без ответа: <strong>${unansweredCount}</strong>.` : ''}</p>
+                <div id="saveStatus" style="margin-top:20px; font-weight:bold;">⏳ Отправка результата...</div>
+                <button class="small-btn" id="restartBtn" style="margin-top:20px; width:100%;">🔄 Вернуться к выбору профессии</button>
+            </div>
+        `;
+
+        document.getElementById('restartBtn').onclick = () => {
+            setupProfessionsMode();
+        };
+
+        const saveStatus = document.getElementById('saveStatus');
+
+        try {
+            await sendToGoogleSheet(lastName, firstName, group, grade);
+            saveStatus.textContent = '✅ Результат успешно сохранён в Google Таблице.';
+            saveStatus.style.color = '#1d6b3a';
+        } catch (err) {
+            saveStatus.textContent = '❌ Ошибка сохранения: ' + err.message;
+            saveStatus.style.color = '#a12d2d';
+        }
+    }
+
+    function resetToStart() {
+        stopTimer();
+        calculator.classList.add('hidden');
+        startBlock.classList.remove('hidden');
+        dynamicContent.classList.add('hidden');
+        outputContainer.innerHTML = '';
+        currentProf = null;
+        currentProfKey = null;
+    }
+
+    backBtn.addEventListener('click', resetToStart);
+    formulasBtn.addEventListener('click', () => {
+        startBlock.classList.add('hidden'); dynamicContent.classList.remove('hidden');
+        backBtn.classList.remove('hidden'); setupFormulasMode();
+    });
+    profBtn.addEventListener('click', () => {
+        startBlock.classList.add('hidden'); dynamicContent.classList.remove('hidden');
+        backBtn.classList.remove('hidden'); setupProfessionsMode();
+    });
+
+    renderTopicButtons();
+})();
+</script>
+</body>
+</html>
